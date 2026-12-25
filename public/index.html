@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Lapor — Sistem Pelaporan Lingkungan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-emerald-700 text-white shadow sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-lg tracking-tight">🌿 Smart Lapor</span>
+        <a href="/api-docs" target="_blank" class="text-xs bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1 rounded">
+          Swagger UI ↗
+        </a>
+      </div>
+      <div id="navAuth" class="flex items-center gap-3 text-sm"></div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Notifikasi -->
+    <div id="alertBox" class="hidden p-3 rounded-lg text-sm font-medium shadow-sm"></div>
+
+    <!-- ==================== AUTH SECTION (LOGIN & REGISTER) ==================== -->
+    <section id="authSection" class="bg-white rounded-xl shadow p-6 max-w-md mx-auto">
+      <div class="flex border-b mb-4">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')"
+          class="flex-1 pb-2 text-sm font-bold border-b-2 border-emerald-600 text-emerald-700">
+          Login
+        </button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')"
+          class="flex-1 pb-2 text-sm font-semibold text-slate-400 hover:text-slate-600">
+          Daftar Masyarakat
+        </button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input type="email" id="loginEmail" required placeholder="email@example.com"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button type="submit"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-sm">
+          Masuk
+        </button>
+      </form>
+
+      <!-- Form Register -->
+      <form id="registerForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama Lengkap</label>
+          <input type="text" id="regName" required placeholder="Nama lengkap"
+            class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input type="email" id="regEmail" required placeholder="email@example.com"
+            class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Minimal 6 karakter"
+            class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-sm">
+          Daftar Akun
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== MAIN APP (SETELAH LOGIN) ==================== -->
+    <div id="mainContent" class="hidden space-y-6">
+
+      <!-- Pengumuman Terbaru -->
+      <section id="announcementBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4">
+        <h2 class="text-sm font-bold text-amber-900 mb-2">📢 Pengumuman Terbaru</h2>
+        <div id="announcementBannerList" class="space-y-1 text-sm text-amber-800"></div>
+      </section>
+
+      <!-- Menu Navigasi Role-Based -->
+      <div class="flex flex-wrap gap-2 border-b pb-3">
+        <button onclick="showSection('reports')" id="nav-reports"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">
+          📋 Laporan
+        </button>
+        <button onclick="showSection('profile')" id="nav-profile"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700 hover:bg-slate-100">
+          👤 Profil Saya
+        </button>
+        <!-- Menu Khusus Admin -->
+        <button onclick="showSection('categories')" id="nav-categories"
+          class="admin-only hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700 hover:bg-slate-100">
+          🏷️ Kelola Kategori
+        </button>
+        <button onclick="showSection('announcements')" id="nav-announcements"
+          class="admin-only hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700 hover:bg-slate-100">
+          📢 Kelola Pengumuman
+        </button>
+        <button onclick="showSection('users')" id="nav-users"
+          class="admin-only hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700 hover:bg-slate-100">
+          👥 Daftar User
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: LAPORAN ==================== -->
+      <div id="sec-reports" class="app-section space-y-6">
+        <!-- Form Buat Laporan (Masyarakat) -->
+        <section id="createReportBox" class="bg-white rounded-xl shadow p-5">
+          <h2 class="text-base font-bold mb-3">📝 Buat Laporan Baru</h2>
+          <form id="reportForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Judul Laporan</label>
+              <input type="text" name="title" required placeholder="Contoh: Tumpukan Sampah di Jl. Kaliurang"
+                class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kategori</label>
+              <select name="category_id" id="categorySelect" required
+                class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Lokasi</label>
+              <input type="text" name="location" required placeholder="Contoh: Jl. Kaliurang KM 7, Sleman"
+                class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Foto Bukti</label>
+              <input type="file" name="evidence_photo" accept="image/*"
+                class="w-full border rounded-lg px-3 py-1.5 text-sm bg-white" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold mb-1">Deskripsi</label>
+              <textarea name="description" rows="2" required placeholder="Jelaskan kondisi di lapangan..."
+                class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <button type="submit"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+                Kirim Laporan
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Search & Daftar Laporan -->
+        <section class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="text-base font-bold">📋 Daftar Laporan</h2>
+            <div class="flex gap-2">
+              <input type="text" id="searchReportInput" oninput="renderReports()"
+                placeholder="Cari judul / lokasi..."
+                class="border rounded-lg px-3 py-1.5 text-sm bg-white" />
+              <button onclick="loadReports()" class="text-xs bg-white border px-3 py-1.5 rounded-lg hover:bg-slate-100">
+                ↻ Refresh
+              </button>
+            </div>
+          </div>
+          <div id="reportList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 2: PROFIL SAYA ==================== -->
+      <div id="sec-profile" class="app-section hidden">
+        <section class="bg-white rounded-xl shadow p-6 max-w-lg">
+          <h2 class="text-base font-bold mb-4">👤 Profil Akun</h2>
+          <form id="profileForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nama</label>
+              <input type="text" id="profName" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Email</label>
+              <input type="email" id="profEmail" disabled class="w-full border rounded-lg px-3 py-2 text-sm bg-slate-100 text-slate-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Role</label>
+              <input type="text" id="profRole" disabled class="w-full border rounded-lg px-3 py-2 text-sm bg-slate-100 text-slate-500 uppercase" />
+            </div>
+            <button type="submit"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+              Simpan Profil
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 3: KELOLA KATEGORI (ADMIN) ==================== -->
+      <div id="sec-categories" class="app-section hidden space-y-4">
+        <section class="bg-white rounded-xl shadow p-5 max-w-xl">
+          <h2 class="text-base font-bold mb-3">🏷️ Tambah Kategori Baru</h2>
+          <form id="categoryForm" class="flex gap-2">
+            <input type="text" id="newCategoryName" required placeholder="Nama kategori (misal: Sampah)"
+              class="flex-1 border rounded-lg px-3 py-2 text-sm" />
+            <button type="submit"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+              Tambah
+            </button>
+          </form>
+        </section>
+        <section class="bg-white rounded-xl shadow p-5 max-w-xl">
+          <h3 class="text-sm font-bold mb-3">Daftar Kategori</h3>
+          <div id="adminCategoryList" class="divide-y text-sm"></div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 4: KELOLA PENGUMUMAN (ADMIN) ==================== -->
+      <div id="sec-announcements" class="app-section hidden space-y-4">
+        <section class="bg-white rounded-xl shadow p-5 max-w-xl">
+          <h2 class="text-base font-bold mb-3">📢 Buat Pengumuman Baru</h2>
+          <form id="announcementForm" class="space-y-3">
+            <input type="text" id="annTitle" required placeholder="Judul pengumuman"
+              class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <textarea id="annContent" rows="2" required placeholder="Isi pengumuman..."
+              class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+            <button type="submit"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+              Publikasikan
+            </button>
+          </form>
+        </section>
+        <section class="bg-white rounded-xl shadow p-5 max-w-xl">
+          <h3 class="text-sm font-bold mb-3">Daftar Pengumuman</h3>
+          <div id="adminAnnouncementList" class="divide-y text-sm"></div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 5: DAFTAR USER (ADMIN) ==================== -->
+      <div id="sec-users" class="app-section hidden">
+        <section class="bg-white rounded-xl shadow p-5 overflow-x-auto">
+          <h2 class="text-base font-bold mb-3">👥 Daftar Pengguna Terdaftar</h2>
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b text-xs text-slate-500 uppercase">
+                <th class="py-2 pr-4">ID</th>
+                <th class="py-2 pr-4">Nama</th>
+                <th class="py-2 pr-4">Email</th>
+                <th class="py-2">Role</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserList" class="divide-y"></tbody>
+          </table>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODAL EDIT LAPORAN ==================== -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base">✏️ Edit Laporan</h3>
+        <button onclick="closeModal('editModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="editForm" class="space-y-3">
+        <input type="hidden" id="editId" />
+        <div>
+          <label class="block text-xs font-semibold mb-1">Judul Laporan</label>
+          <input type="text" id="editTitle" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kategori</label>
+          <select id="editCategory" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Lokasi</label>
+          <input type="text" id="editLocation" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Deskripsi</label>
+          <textarea id="editDescription" rows="3" required class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('editModal')" class="px-3 py-1.5 rounded-lg text-sm border">Batal</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-sm bg-emerald-600 text-white font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TANGGAPAN & STATUS (ADMIN) ==================== -->
+  <div id="responseModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">💬 Tanggapan & Status Laporan</h3>
+        <button onclick="closeModal('responseModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="respReportId" />
+
+      <!-- Riwayat Tanggapan -->
+      <div>
+        <p class="text-xs font-semibold text-slate-500 mb-1">Riwayat Tanggapan Admin:</p>
+        <div id="respHistory" class="bg-slate-50 border rounded-lg p-3 text-xs space-y-2 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <!-- Form Khusus Admin -->
+      <div id="adminResponseControls" class="hidden space-y-3 border-t pt-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Ubah Status Laporan</label>
+          <div class="flex gap-2">
+            <select id="respStatus" class="flex-1 border rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="Terkirim">Terkirim</option>
+              <option value="Diproses">Diproses</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+            <button onclick="updateReportStatus()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+              Update Status
+            </button>
+          </div>
+        </div>
+        <form id="responseForm" class="space-y-2">
+          <label class="block text-xs font-semibold">Beri Tanggapan Baru</label>
+          <textarea id="respMessage" rows="2" required placeholder="Tulis tanggapan petugas..."
+            class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 rounded-lg">
+            Kirim Tanggapan
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let currentUser = null;
+    let reportsCache = [];
+    let categoriesCache = [];
+
+    const getToken = () => localStorage.getItem('token');
+    const authHeaders = () => ({ Authorization: `Bearer ${getToken()}` });
+
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = `p-3 rounded-lg text-sm font-medium shadow-sm ${
+        isError ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'
+      }`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLoginBtn').className = isLogin
+        ? 'flex-1 pb-2 text-sm font-bold border-b-2 border-emerald-600 text-emerald-700'
+        : 'flex-1 pb-2 text-sm font-semibold text-slate-400';
+      document.getElementById('tabRegisterBtn').className = !isLogin
+        ? 'flex-1 pb-2 text-sm font-bold border-b-2 border-emerald-600 text-emerald-700'
+        : 'flex-1 pb-2 text-sm font-semibold text-slate-400';
+    }
+
+    function showSection(name) {
+      document.querySelectorAll('.app-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`sec-${name}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.add('bg-white', 'border', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`nav-${name}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-emerald-600', 'text-white');
+        activeBtn.classList.remove('bg-white', 'border', 'text-slate-700');
+      }
+
+      if (name === 'users') loadUsers();
+      if (name === 'categories') loadCategories();
+      if (name === 'announcements') loadAnnouncements();
+    }
+
+    // ==================== INIT & AUTH ====================
+    async function initApp() {
+      const token = getToken();
+      if (!token) {
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('mainContent').classList.add('hidden');
+        document.getElementById('navAuth').innerHTML = `<span class="text-xs text-emerald-100">Belum login</span>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/users/profile`, { headers: authHeaders() });
+        const json = await res.json();
+        if (!res.ok) throw new Error('Sesi berakhir');
+        currentUser = json.data || json.user || json;
+      } catch {
+        localStorage.removeItem('token');
+        return initApp();
+      }
+
+      const isAdmin = (currentUser.role || '').toLowerCase() === 'admin';
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('mainContent').classList.remove('hidden');
+      document.getElementById('navAuth').innerHTML = `
+        <span class="text-xs bg-emerald-800 px-2.5 py-1 rounded">
+          ${currentUser.name || currentUser.email} (${isAdmin ? 'Admin' : 'Masyarakat'})
+        </span>
+        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-xs font-semibold">Logout</button>
+      `;
+
+      // Tampilkan menu admin jika role admin
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+
+      // Isi form profil
+      document.getElementById('profName').value = currentUser.name || '';
+      document.getElementById('profEmail').value = currentUser.email || '';
+      document.getElementById('profRole').value = currentUser.role || '';
+
+      await loadCategories();
+      await loadReports();
+      await loadAnnouncements();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const json = await res.json();
+      const token = json.accessToken || json.data?.accessToken || json.token;
+      if (!res.ok || !token) return showAlert(json.message || 'Login gagal.', true);
+      localStorage.setItem('token', token);
+      showAlert('Login berhasil!');
+      initApp();
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('regName').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        password: document.getElementById('regPassword').value
+      };
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Registrasi gagal.', true);
+      showAlert('Registrasi berhasil! Silakan login.');
+      e.target.reset();
+      switchAuthTab('login');
+    });
+
+    function logout() {
+      localStorage.removeItem('token');
+      currentUser = null;
+      showAlert('Berhasil logout.');
+      initApp();
+    }
+
+    // ==================== PROFIL ====================
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${API}/users/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ name: document.getElementById('profName').value.trim() })
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal update profil.', true);
+      showAlert('Profil berhasil diperbarui!');
+      initApp();
+    });
+
+    // ==================== KATEGORI ====================
+    async function loadCategories() {
+      const res = await fetch(`${API}/categories`, { headers: authHeaders() });
+      const json = await res.json();
+      categoriesCache = json.data || json || [];
+
+      const opts = categoriesCache.map(c =>
+        `<option value="${c.category_id || c.id}">${c.name || c.category_name}</option>`
+      ).join('');
+      document.getElementById('categorySelect').innerHTML = opts;
+      document.getElementById('editCategory').innerHTML = opts;
+
+      const list = document.getElementById('adminCategoryList');
+      list.innerHTML = categoriesCache.map(c => {
+        const id = c.category_id || c.id;
+        const name = c.name || c.category_name;
+        return `
+          <div class="py-2 flex items-center justify-between">
+            <span>${name}</span>
+            <div class="flex gap-2">
+              <button onclick="editCategory(${id}, '${name.replace(/'/g, "\\'")}')" class="text-xs text-blue-600 hover:underline">Edit</button>
+              <button onclick="deleteCategory(${id})" class="text-xs text-red-600 hover:underline">Hapus</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newCategoryName').value.trim();
+      const res = await fetch(`${API}/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ name })
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal menambah kategori.', true);
+      e.target.reset();
+      showAlert('Kategori ditambahkan!');
+      loadCategories();
+    });
+
+    async function editCategory(id, oldName) {
+      const name = prompt('Ubah nama kategori:', oldName);
+      if (!name || name === oldName) return;
+      const res = await fetch(`${API}/categories/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ name })
+      });
+      if (!res.ok) return showAlert('Gagal mengubah kategori.', true);
+      showAlert('Kategori diperbarui!');
+      loadCategories();
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Hapus kategori ini?')) return;
+      const res = await fetch(`${API}/categories/${id}`, { method: 'DELETE', headers: authHeaders() });
+      if (!res.ok) return showAlert('Gagal menghapus kategori.', true);
+      showAlert('Kategori dihapus!');
+      loadCategories();
+    }
+
+    // ==================== PENGUMUMAN ====================
+    async function loadAnnouncements() {
+      const res = await fetch(`${API}/announcements`, { headers: authHeaders() });
+      const json = await res.json();
+      const items = json.data || [];
+
+      if (items.length > 0) {
+        document.getElementById('announcementBanner').classList.remove('hidden');
+        document.getElementById('announcementBannerList').innerHTML = items.map(a =>
+          `<p>• <strong>${a.title || 'Info'}:</strong> ${a.content || a.message || ''}</p>`
+        ).join('');
+      }
+
+      document.getElementById('adminAnnouncementList').innerHTML = items.map(a => `
+        <div class="py-2">
+          <p class="font-semibold">${a.title}</p>
+          <p class="text-xs text-slate-600">${a.content || a.message || ''}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('announcementForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('annTitle').value.trim(),
+        content: document.getElementById('annContent').value.trim()
+      };
+      const res = await fetch(`${API}/announcements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return showAlert('Gagal membuat pengumuman.', true);
+      e.target.reset();
+      showAlert('Pengumuman dipublikasikan!');
+      loadAnnouncements();
+    });
+
+    // ==================== LAPORAN (CRUD) ====================
+    async function loadReports() {
+      const res = await fetch(`${API}/reports`, { headers: authHeaders() });
+      const json = await res.json();
+      reportsCache = json.data || [];
+      renderReports();
+    }
+
+    function renderReports() {
+      const q = (document.getElementById('searchReportInput').value || '').toLowerCase();
+      const filtered = reportsCache.filter(r =>
+        (r.title || '').toLowerCase().includes(q) || (r.location || '').toLowerCase().includes(q)
+      );
+      const container = document.getElementById('reportList');
+      const isAdmin = (currentUser?.role || '').toLowerCase() === 'admin';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500">Tidak ada laporan ditemukan.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const id = r.report_id || r.id;
+        const badgeColor = r.status === 'Selesai'
+          ? 'bg-emerald-100 text-emerald-700'
+          : r.status === 'Diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700';
+
+        return `
+          <div class="bg-white rounded-xl shadow overflow-hidden flex flex-col">
+            ${r.evidence_photo ? `<img src="${r.evidence_photo}" alt="Bukti" class="w-full h-44 object-cover bg-slate-200" />` : ''}
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-bold text-sm">${r.title}</h3>
+                  <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${badgeColor}">${r.status || 'Terkirim'}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">📍 ${r.location}</p>
+                <p class="text-xs text-slate-700 mt-2">${r.description}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t">
+                <button onclick="openResponseModal(${id}, '${r.status || 'Terkirim'}')"
+                  class="text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1 rounded font-semibold">
+                  💬 ${isAdmin ? 'Tanggapi / Status' : 'Lihat Tanggapan'}
+                </button>
+                <button onclick="openEditModal(${id})"
+                  class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1 rounded font-semibold">
+                  ✏️ Edit
+                </button>
+                <button onclick="deleteReport(${id})"
+                  class="text-xs bg-red-50 text-red-700 hover:bg-red-100 px-3 py-1 rounded font-semibold">
+                  🗑️ Hapus
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${API}/reports`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: new FormData(e.target)
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal mengirim laporan.', true);
+      e.target.reset();
+      showAlert('Laporan berhasil dikirim!');
+      loadReports();
+    });
+
+    function openEditModal(id) {
+      const r = reportsCache.find(x => (x.report_id || x.id) === id);
+      if (!r) return;
+      document.getElementById('editId').value = id;
+      document.getElementById('editTitle').value = r.title || '';
+      document.getElementById('editCategory').value = r.category_id || '';
+      document.getElementById('editLocation').value = r.location || '';
+      document.getElementById('editDescription').value = r.description || '';
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const res = await fetch(`${API}/reports/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({
+          title: document.getElementById('editTitle').value,
+          category_id: Number(document.getElementById('editCategory').value),
+          location: document.getElementById('editLocation').value,
+          description: document.getElementById('editDescription').value
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal memperbarui laporan.', true);
+      closeModal('editModal');
+      showAlert('Laporan diperbarui!');
+      loadReports();
+    });
+
+    async function deleteReport(id) {
+      if (!confirm('Yakin ingin menghapus laporan ini?')) return;
+      const res = await fetch(`${API}/reports/${id}`, { method: 'DELETE', headers: authHeaders() });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal menghapus laporan.', true);
+      showAlert('Laporan dihapus!');
+      loadReports();
+    }
+
+    // ==================== TANGGAPAN & STATUS (ADMIN) ====================
+    async function openResponseModal(reportId, currentStatus) {
+      document.getElementById('respReportId').value = reportId;
+      document.getElementById('respStatus').value = currentStatus;
+      const isAdmin = (currentUser?.role || '').toLowerCase() === 'admin';
+      document.getElementById('adminResponseControls').classList.toggle('hidden', !isAdmin);
+      document.getElementById('responseModal').classList.remove('hidden');
+
+      const historyBox = document.getElementById('respHistory');
+      historyBox.innerHTML = 'Memuat tanggapan...';
+
+      try {
+        const res = await fetch(`${API}/reports/${reportId}/responses`, { headers: authHeaders() });
+        const json = await res.json();
+        const items = json.data || [];
+        historyBox.innerHTML = items.length
+          ? items.map(t => `<div class="border-b pb-1"><strong>Admin:</strong> ${t.message || t.response_text || ''}</div>`).join('')
+          : '<p class="text-slate-400">Belum ada tanggapan admin.</p>';
+      } catch {
+        historyBox.innerHTML = '<p class="text-slate-400">Belum ada tanggapan.</p>';
+      }
+    }
+
+    async function updateReportStatus() {
+      const id = document.getElementById('respReportId').value;
+      const status = document.getElementById('respStatus').value;
+      const res = await fetch(`${API}/reports/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ status })
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal mengubah status.', true);
+      showAlert(`Status laporan diubah menjadi ${status}!`);
+      loadReports();
+    }
+
+    document.getElementById('responseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const report_id = Number(document.getElementById('respReportId').value);
+      const message = document.getElementById('respMessage').value.trim();
+      const res = await fetch(`${API}/responses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ report_id, message })
+      });
+      const json = await res.json();
+      if (!res.ok) return showAlert(json.message || 'Gagal mengirim tanggapan.', true);
+      document.getElementById('respMessage').value = '';
+      showAlert('Tanggapan terkirim!');
+      openResponseModal(report_id, document.getElementById('respStatus').value);
+    });
+
+    // ==================== DAFTAR USER (ADMIN) ====================
+    async function loadUsers() {
+      const res = await fetch(`${API}/users`, { headers: authHeaders() });
+      const json = await res.json();
+      const items = json.data || [];
+      document.getElementById('adminUserList').innerHTML = items.map(u => `
+        <tr>
+          <td class="py-2 pr-4">${u.user_id || u.id}</td>
+          <td class="py-2 pr-4 font-medium">${u.name}</td>
+          <td class="py-2 pr-4">${u.email}</td>
+          <td class="py-2"><span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-semibold">${u.role}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
