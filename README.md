@@ -56,3 +56,45 @@ Backend REST API untuk aplikasi **Smart Lapor** (Sistem Pelaporan Masalah Lingku
 
 ### Lihat pengumuman
 <img width="975" height="488" alt="image" src="https://github.com/user-attachments/assets/19278cb5-0c58-4840-bfe2-ff3ed056ec76" />
+
+### buat Laporan 
+<img width="975" height="501" alt="image" src="https://github.com/user-attachments/assets/7aeb5d4f-5143-4956-9cb2-b7c85f52bbd6" />
+
+### lihat & cari laporan 
+<img width="975" height="522" alt="image" src="https://github.com/user-attachments/assets/d62791c1-97c2-4f42-8c8f-6a245388ff78" />
+
+### Lihat detail laporan berdasarkan id 
+<img width="975" height="485" alt="image" src="https://github.com/user-attachments/assets/a6f8a564-17f9-4551-8fed-9bf9f3fa1c16" />
+
+### memperbarui profile Masyarakat 
+<img width="975" height="484" alt="image" src="https://github.com/user-attachments/assets/c539d234-8bb9-4483-ac82-b7b3adf359e4" />
+
+### lihat detail kategori berdasarkan id 
+<img width="975" height="476" alt="image" src="https://github.com/user-attachments/assets/8063346d-c55b-479a-a720-ad3c87b9cf40" />
+
+### Edit Laporan berdasarkan id 
+<img width="975" height="500" alt="image" src="https://github.com/user-attachments/assets/372d800d-1b23-4bde-a132-cf6bbdc3d5ea" />
+
+### memperbarui token Masyarakat 
+<img width="975" height="482" alt="image" src="https://github.com/user-attachments/assets/33fb7821-2823-4ba8-91f2-9183e3f9d17d" />
+
+### logout masyarakat 
+<img width="975" height="479" alt="image" src="https://github.com/user-attachments/assets/f61f79bb-164c-4af1-bfa5-a5fced4393df" />
+
+### login admin
+<img width="975" height="490" alt="image" src="https://github.com/user-attachments/assets/981ecc37-10b3-4204-ac38-bb19839619ca" />
+
+### Beri Tanggapan ke Laporan yang dilakukan admin
+<img width="975" height="493" alt="image" src="https://github.com/user-attachments/assets/0deceba1-68b9-4584-a56c-a92e658c1399" />
+
+### ubah status laporan 
+<img width="975" height="472" alt="image" src="https://github.com/user-attachments/assets/a8f358dc-288a-4e3e-a635-2b88079aefc6" />
+
+### ubah pengumuman 
+<img width="975" height="481" alt="image" src="https://github.com/user-attachments/assets/3154d6fa-41f5-4cc1-a8fe-0b5fb9d6cb8e" />
+
+### melihat tanggapan admin 
+<img width="975" height="483" alt="image" src="https://github.com/user-attachments/assets/cce5f391-6f1c-4fa5-8676-24bc747a5177" />
+
+### melihat daftar semua user
+<img width="975" height="495" alt="image" src="https://github.com/user-attachments/assets/afa999c0-a510-4856-bc11-d4419e3afd67" />
