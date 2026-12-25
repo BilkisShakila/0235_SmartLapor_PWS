@@ -17,14 +17,22 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Static folder untuk tampilan frontend (public)
+app.use(express.static(path.join(__dirname, 'public')));
+
 // Static folder untuk akses foto bukti laporan
 const uploadDir = process.env.VERCEL
   ? path.join('/tmp', 'uploads')
   : path.join(__dirname, 'uploads');
 app.use('/uploads', express.static(uploadDir));
 
-// Root endpoint (cek status server)
+// Root endpoint -> tampilkan halaman web frontend
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Endpoint cek status server (JSON)
+app.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Smart Lapor REST API is running.',
