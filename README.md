@@ -2,6 +2,25 @@
 
 Backend REST API untuk aplikasi **Smart Lapor** (Sistem Pelaporan Masalah Lingkungan & Ekosistem Lokal) yang dibangun menggunakan **Node.js**, **Express.js**, **Sequelize ORM**, dan **PostgreSQL (Supabase)**.
 
+## Live Demo & Dokumentasi API
+- **Aplikasi Web (Frontend):** https://0235-smart-lapor-pws.vercel.app/
+- **Dokumentasi API (Swagger UI):** https://0235-smart-lapor-pws.vercel.app/api-docs
+
+## Fitur Utama (Role-Based Access Control)
+- **Autentikasi & Sesi (JWT):** Registrasi, Login, Refresh Token otomatis, dan Logout dengan enkripsi password `bcryptjs`.
+- **Peran Masyarakat (User):**
+  - Mengelola profil pribadi (lihat & ubah profil).
+  - Membuat laporan pengaduan lingkungan beserta unggah foto bukti (`multipart/form-data`).
+  - Melihat, mencari, mengubah, dan menghapus laporan miliknya sendiri.
+  - Memantau status penanganan (`Terkirim`, `Diproses`, `Selesai`) dan membaca tanggapan dari Admin.
+  - Membaca pengumuman lingkungan terbaru.
+- **Peran Admin (Petugas):**
+  - Melihat dan mencari seluruh laporan masuk serta memeriksa foto bukti.
+  - Memperbarui status laporan dan mengelola tanggapan tindak lanjut (CRUDS).
+  - Mengelola data master Kategori Masalah Lingkungan (CRUDS).
+  - Mengelola Informasi & Pengumuman Lingkungan (CRUDS).
+  - Melihat dan mengelola daftar pengguna terdaftar.
+
 ## Tech Stack
 - **Runtime & Framework**: Node.js, Express.js
 - **Database & ORM**: PostgreSQL (Supabase), Sequelize
@@ -10,6 +29,27 @@ Backend REST API untuk aplikasi **Smart Lapor** (Sistem Pelaporan Masalah Lingku
 - **API Documentation**: OpenAPI 3.0 & Swagger UI (`/api-docs`)
 - **Testing**: Node.js Built-in Test Runner (`node:test`)
 - **Deployment**: Vercel
+
+## Daftar Endpoint Utama
+| Modul | Method | Endpoint | Akses | Deskripsi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Auth** | `POST` | `/api/auth/register` | Publik | Registrasi akun baru |
+| | `POST` | `/api/auth/login` | Publik | Login dan dapatkan Access & Refresh Token |
+| | `POST` | `/api/auth/refresh` | Publik | Perbarui Access Token menggunakan Refresh Token |
+| | `POST` | `/api/auth/logout` | Auth | Keluar sesi & nonaktifkan token |
+| **User** | `GET / PUT` | `/api/users/profile` | Auth | Lihat & perbarui profil pribadi |
+| | `GET` | `/api/users` | Admin | Lihat daftar seluruh pengguna |
+| **Category** | `GET` | `/api/categories` | Auth | Lihat & cari semua kategori |
+| | `POST / PUT / DELETE` | `/api/categories/:id` | Admin | Tambah, ubah, dan hapus kategori |
+| **Report** | `GET / POST` | `/api/reports` | Auth | Lihat daftar laporan & buat laporan baru (+ foto) |
+| | `GET / PUT / DELETE` | `/api/reports/:id` | Auth | Lihat detail, edit, dan hapus laporan |
+| | `PATCH` | `/api/reports/:id/status` | Admin | Ubah status laporan (`Terkirim` / `Diproses` / `Selesai`) |
+| **Response** | `GET` | `/api/reports/:id/responses` | Auth | Lihat tanggapan petugas pada laporan |
+| | `POST / PUT / DELETE` | `/api/responses` | Admin | Tambah, ubah, dan hapus tanggapan |
+| **Announcement** | `GET` | `/api/announcements` | Auth | Lihat daftar pengumuman |
+| | `POST / PUT / DELETE` | `/api/announcements/:id` | Admin | Tambah, ubah, dan hapus pengumuman |
+
+*(Detail skema request/response lengkap tersedia di [Swagger UI](https://0235-smart-lapor-pws.vercel.app/api-docs).)*
 
 ## Struktur Folder
 ```text
@@ -98,3 +138,4 @@ Backend REST API untuk aplikasi **Smart Lapor** (Sistem Pelaporan Masalah Lingku
 
 ### melihat daftar semua user
 <img width="975" height="495" alt="image" src="https://github.com/user-attachments/assets/afa999c0-a510-4856-bc11-d4419e3afd67" />
+
