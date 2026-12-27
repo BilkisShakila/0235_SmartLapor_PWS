@@ -8,8 +8,12 @@ const swaggerSpec = {
   },
   servers: [
     {
-      url: '/api',
-      description: 'API Server',
+      url: 'https://0235-smart-lapor-pws.vercel.app/api',
+      description: 'Production Server (Vercel)',
+    },
+    {
+      url: 'http://localhost:3000/api',
+      description: 'Local Development Server',
     },
   ],
   components: {
