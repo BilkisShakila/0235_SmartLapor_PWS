@@ -333,6 +333,59 @@
     </div>
   </div>
 
+  <!-- ==================== FLOATING CHATBOT SMART LAPOR ==================== -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- Jendela Chat -->
+    <div id="chatWindow" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-sm">🤖 Asisten Smart Lapor</p>
+          <p class="text-[11px] text-emerald-100">Siap bantu panduan & info laporan</p>
+        </div>
+        <button onclick="toggleChat()" class="text-emerald-100 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Area Pesan -->
+      <div id="chatMessages" class="p-3 h-72 overflow-y-auto space-y-2.5 bg-slate-50 text-xs">
+        <div class="bg-white border border-slate-200 text-slate-700 p-2.5 rounded-xl rounded-tl-none max-w-[85%] shadow-sm">
+          Halo! Saya <strong>Asisten Smart Lapor</strong> 🌿. Ada yang bisa dibantu seputar pelaporan masalah lingkungan?
+        </div>
+      </div>
+
+      <!-- Tombol Pertanyaan Cepat -->
+      <div class="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+        <button type="button" onclick="sendQuickChat('Cara buat laporan')" class="text-[11px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 py-1 rounded-full font-medium">
+          Cara melapor
+        </button>
+        <button type="button" onclick="sendQuickChat('Arti status laporan')" class="text-[11px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 py-1 rounded-full font-medium">
+          Status laporan
+        </button>
+        <button type="button" onclick="sendQuickChat('Daftar kategori')" class="text-[11px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 py-1 rounded-full font-medium">
+          Kategori
+        </button>
+        <button type="button" onclick="sendQuickChat('Jumlah laporan saya')" class="text-[11px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 py-1 rounded-full font-medium">
+          Cek jumlah laporan
+        </button>
+      </div>
+
+      <!-- Form Input -->
+      <form id="chatForm" class="p-2.5 bg-white border-t border-slate-200 flex gap-2">
+        <input type="text" id="chatInput" placeholder="Ketik pertanyaan..." required
+          class="flex-1 border rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+          Kirim
+        </button>
+      </form>
+    </div>
+
+    <!-- Tombol Bulat Floating -->
+    <button id="chatToggleBtn" onclick="toggleChat()"
+      class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 text-sm font-semibold transition">
+      💬 <span>Bantuan</span>
+    </button>
+  </div>
+
   <script>
     const API = '/api';
     let currentUser = null;
@@ -767,6 +820,76 @@
         </tr>
       `).join('');
     }
+
+    // ==================== CHATBOT ASISTEN SMART LAPOR ====================
+    function toggleChat() {
+      document.getElementById('chatWindow').classList.toggle('hidden');
+    }
+
+    function appendChatMessage(text, isUser = false) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'ml-auto bg-emerald-600 text-white p-2.5 rounded-xl rounded-tr-none max-w-[85%] shadow-sm'
+        : 'bg-white border border-slate-200 text-slate-700 p-2.5 rounded-xl rounded-tl-none max-w-[85%] shadow-sm whitespace-pre-line';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getBotReply(input) {
+      const q = input.toLowerCase();
+
+      if (q.includes('halo') || q.includes('hai') || q.includes('pagi') || q.includes('siang') || q.includes('malam')) {
+        const nama = currentUser?.name ? ` ${currentUser.name}` : '';
+        return `Halo${nama}! Silakan tanya soal cara buat laporan, status penanganan, kategori, atau fitur Smart Lapor.`;
+      }
+      if (q.includes('cara') || q.includes('buat') || q.includes('lapor')) {
+        return 'Cara membuat laporan baru:\n1. Login dengan akun Masyarakat.\n2. Buka tab "Laporan".\n3. Isi Judul, pilih Kategori, Lokasi, Deskripsi, dan unggah Foto Bukti.\n4. Klik "Kirim Laporan".';
+      }
+      if (q.includes('status') || q.includes('terkirim') || q.includes('diproses') || q.includes('selesai')) {
+        return 'Ada 3 status laporan:\n• Terkirim: Laporan sudah masuk & menunggu dicek Admin.\n• Diproses: Petugas sedang menindaklanjuti di lapangan.\n• Selesai: Masalah lingkungan sudah ditangani.\n\nKlik tombol "Lihat Tanggapan" pada kartu laporan untuk membaca balasan Admin.';
+      }
+      if (q.includes('kategori')) {
+        if (categoriesCache && categoriesCache.length > 0) {
+          const daftar = categoriesCache.map(c => `• ${c.name || c.category_name}`).join('\n');
+          return `Kategori masalah lingkungan yang tersedia saat ini:\n${daftar}`;
+        }
+        return 'Silakan login terlebih dahulu untuk melihat daftar kategori masalah lingkungan yang tersedia.';
+      }
+      if (q.includes('jumlah') || q.includes('berapa') || q.includes('cek')) {
+        if (!currentUser) return 'Kamu belum login. Silakan login dulu untuk melihat ringkasan laporanmu.';
+        const total = reportsCache.length;
+        const selesai = reportsCache.filter(r => r.status === 'Selesai').length;
+        return `Saat ini tercatat ${total} laporan di halamanmu (${selesai} sudah berstatus Selesai).`;
+      }
+      if (q.includes('admin') || q.includes('petugas')) {
+        return 'Admin bertugas memverifikasi laporan, mengubah status penanganan, mengirim tanggapan, serta mengelola Kategori, Pengumuman, dan Daftar User.';
+      }
+      if (q.includes('swagger') || q.includes('api')) {
+        return 'Dokumentasi REST API interaktif bisa dibuka lewat tombol "Swagger UI ↗" di pojok kiri atas navbar (/api-docs).';
+      }
+      if (q.includes('terima kasih') || q.includes('makasih') || q.includes('thanks')) {
+        return 'Sama-sama! Semoga masalah lingkungannya cepat tertangani 🌿';
+      }
+
+      return 'Maaf, saya belum paham pertanyaan itu. Coba klik salah satu tombol bantuan di bawah atau tanyakan soal "cara melapor", "status laporan", atau "kategori".';
+    }
+
+    function sendQuickChat(text) {
+      appendChatMessage(text, true);
+      setTimeout(() => appendChatMessage(getBotReply(text), false), 250);
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appendChatMessage(text, true);
+      input.value = '';
+      setTimeout(() => appendChatMessage(getBotReply(text), false), 250);
+    });
 
     initApp();
   </script>
